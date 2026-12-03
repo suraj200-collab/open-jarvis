@@ -1,0 +1,37 @@
+name: JARVIS APK Build V3
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/jarvis-build-v3.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-APK-V3
+          path: '**/build/outputs/apk/**/*.apk'
+          if-no-files-found: error
